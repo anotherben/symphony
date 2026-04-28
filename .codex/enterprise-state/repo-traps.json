@@ -1,0 +1,37 @@
+[
+  {
+    "pattern": "Linear.Issue struct is used as the orchestration domain model",
+    "category": "domain-model-coupling",
+    "description": "The orchestrator, agent runner, prompt builder, memory tracker, tests, and status logic pattern-match SymphonyElixir.Linear.Issue. Adding Vault support by returning a separate struct without a common WorkItem seam will silently make issues ineligible.",
+    "detection": "Search for `alias SymphonyElixir.Linear.Issue`, `%Issue{}`, and `Issue.t()` before changing tracker adapters.",
+    "prevention": "Introduce a generic SymphonyElixir.WorkItem seam and update all orchestration-facing modules to use it before adding Vault-specific mapping."
+  },
+  {
+    "pattern": "Tracker state names drive dispatch, continuation, cleanup, and retry behavior",
+    "category": "state-machine",
+    "description": "Active and terminal state config is used in the orchestrator and AgentRunner. A Vault status mapping that treats `claimed` or `in-progress` incorrectly can cause duplicate dispatches or premature completion.",
+    "detection": "Trace Config.settings!().tracker.active_states and terminal_states through Orchestrator and AgentRunner.",
+    "prevention": "Define explicit Vault status mapping in the Vault adapter and cover open/claimed/in-progress/done/blocked behavior in tests."
+  },
+  {
+    "pattern": "Workspace cleanup keys use the human identifier, not the internal issue id",
+    "category": "filesystem-safety",
+    "description": "Workspace paths are based on sanitized identifiers. Vault bug identifiers must be stable and filesystem-safe enough for repeat runs and cleanup.",
+    "detection": "Read Workspace.create_for_issue and Workspace.remove_issue_workspaces before changing identifier semantics.",
+    "prevention": "Map Vault bug id/path to a deterministic identifier and keep workspace path validation unchanged."
+  },
+  {
+    "pattern": "Codex app-server dynamic tools are currently Linear-only",
+    "category": "runtime-integration",
+    "description": "DynamicTool exposes `linear_graphql` only. A Vault-backed worker that needs to update claims or comments must not assume MCP inheritance unless runtime preflight proves it.",
+    "detection": "Search DynamicTool.tool_specs and AppServer thread/start dynamicTools payload.",
+    "prevention": "Add a narrow `vault_index` dynamic tool or keep Vault updates in the orchestrator until MCP visibility is proven."
+  },
+  {
+    "pattern": "Local verification can be blocked by missing Elixir/mise runtime",
+    "category": "environment",
+    "description": "The repo requires Elixir 1.19 and OTP 28 via mise, but this laptop currently lacks elixir, mix, and mise on PATH.",
+    "detection": "Run `command -v elixir mix mise` before promising executable test proof.",
+    "prevention": "Record blocked verification honestly or install runtime before claiming passing tests."
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-04-28T10:55:21Z",
+  "source": "repo-local source documents",
+  "practices": [
+    {
+      "area": "tracker adapters",
+      "guidance": "Keep tracker-specific API calls behind SymphonyElixir.Tracker adapters and normalize all tracker payloads into the generic orchestration work item model before the orchestrator sees them."
+    },
+    {
+      "area": "workspaces",
+      "guidance": "Never run Codex turns in the source repo. Preserve per-item workspace isolation, workspace path validation, and lifecycle hooks."
+    },
+    {
+      "area": "runtime tools",
+      "guidance": "Expose only narrow client-side dynamic tools needed by the worker. Do not rely on ambient MCP inheritance without a startup proof."
+    },
+    {
+      "area": "tests",
+      "guidance": "Add ExUnit coverage for struct mapping, tracker adapter dispatch behavior, config validation, prompt rendering, and dynamic tool contracts. Public functions in lib need adjacent @spec entries."
+    },
+    {
+      "area": "docs",
+      "guidance": "Update SPEC.md and elixir/README.md when changing supported tracker kinds, workflow config, or runtime tool behavior."
+    }
+  ]
+}

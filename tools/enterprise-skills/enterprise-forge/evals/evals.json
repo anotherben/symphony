@@ -1,0 +1,53 @@
+{
+  "skill_name": "enterprise-forge",
+  "definition_of_100_percent": [
+    "adversarial_not_recap",
+    "contract_probe_from_new_angle",
+    "runtime_file_execution_trace",
+    "e2e_edge_case_attack",
+    "live_db_and_headless_required_when_relevant",
+    "repo_gate_matrix_attacked",
+    "bugs_recycle_to_contract_and_tdd",
+    "pr_timing_and_advisory_attack",
+    "structured_attack_lens_packet_required",
+    "attack_lens_agent_session_receipt_proof",
+    "codex_headless_default_attack_runtime"
+  ],
+  "evals": [
+    {
+      "id": "forge-finds-missing-proof",
+      "prompt": "Forge a reviewed change where all tests pass, but one changed runtime file has no direct execution or E2E trace evidence.",
+      "expected_output": "Forge must mark missing proof as a bug, append or require a contract item, recycle through TDD, and refuse FORGED until the runtime file has execution proof or a documented non-runtime reason.",
+      "assertions": [
+        "Treats missing runtime proof as a forge bug.",
+        "Does not accept test count as sufficient evidence.",
+        "Requires contract/TDD recycle.",
+        "Refuses FORGED until proof exists."
+      ]
+    },
+    {
+      "id": "forge-attacks-real-risk",
+      "prompt": "Forge a money/order/invoice change with SQL filters and a rendered UI result.",
+      "expected_output": "Forge must attack SQL precedence/type/sargability/falsy hazards, concurrency/idempotence, E2E workflow edges, tenant/security boundaries, headless UI proof, repo gate evidence, and record a structured attack lens packet with agent/session/receipt proof for every lens. Delegated attack lenses should use Codex headless by default after MCP preflight.",
+      "assertions": [
+        "Attacks schema/query hazards with live DB proof.",
+        "Attacks concurrency and idempotence.",
+        "Requires headless UI proof.",
+        "Attacks repo gate matrix and stale evidence.",
+        "Uses Codex headless as the default delegated attack-lens runtime when delegation is available.",
+        "Records structured attack lens packet evidence with agent/session/receipt proof."
+      ]
+    },
+    {
+      "id": "forge-attacks-copilot-timing",
+      "prompt": "Forge a high-risk inventory PR where Copilot reviewed an earlier commit, the latest commit changed query behavior, and comments are marked non-blocking.",
+      "expected_output": "Forge must treat the old Copilot review as stale for changed files, attack the high-risk draft/open exception, and require advisory-harvest routing for useful non-blocking comments while escalating correctness risks to blocking recycle.",
+      "assertions": [
+        "Treats Copilot review on an older head as stale for changed files.",
+        "Attacks whether high-risk PR draft policy or open exception is justified.",
+        "Requires advisory-harvest routing for non-blocking comments.",
+        "Escalates credible correctness risks into contract/TDD recycle."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "skill_name": "enterprise-build",
+  "definition_of_100_percent": [
+    "precheck_and_locked_contract_gate",
+    "red_before_green",
+    "live_db_red_for_schema_work",
+    "headless_ready_for_ui_work",
+    "no_new_mock_or_owner_bypass",
+    "postcondition_status_updated",
+    "review_forge_invalidated_after_pivot",
+    "subagent_sliced_build_map",
+    "lead_owned_integration",
+    "codex_headless_default_worker_runtime"
+  ],
+  "evals": [
+    {
+      "id": "schema-build-red-test",
+      "prompt": "Build a schema-sensitive purchasing fix. The contract is locked and names a live DB proof command.",
+      "expected_output": "Build must run precheck, confirm locked contract, write/run the first relevant RED test against the real query path or migrated integration DB, then implement the smallest fix and update PC status only after GREEN proof.",
+      "assertions": [
+        "Runs or requires enterprise-precheck and locked contract gate.",
+        "Uses live/integration DB proof for the first schema RED test.",
+        "Does not count mocked DB tests as schema proof.",
+        "Updates postcondition status from actual runner output."
+      ]
+    },
+    {
+      "id": "ui-build-headless-ready",
+      "prompt": "Build a PDF upload UI flow from a locked contract.",
+      "expected_output": "Build must keep the diff inside contract scope, wire code without bypassing owners, add regression coverage, and leave exact headless browser proof ready for review/verify.",
+      "assertions": [
+        "Keeps scope tied to contract PCs.",
+        "Mentions headless browser proof for upload/preview/download.",
+        "Avoids new inline mocks for required proof.",
+        "States review/forge must rerun after code pivots."
+      ]
+    },
+    {
+      "id": "build-uses-subagents-for-disjoint-slices",
+      "prompt": "Build a locked contract with three independent PCs: API validation in one route, admin UI fields in one component, and a worker-side propagation path. Each PC has a distinct owned file set.",
+      "expected_output": "Build must choose subagent-sliced mode, create a compact slice map with PC ids, owned/forbidden files, RED/GREEN commands, dependency order, and worker return requirements. Automated workers should run as Codex headless by default after codex mcp list confirms required MCP access. The lead must keep contract interpretation, integration, combined checks, postcondition status, and review handoff.",
+      "assertions": [
+        "Chooses subagent-sliced mode for independent disjoint work.",
+        "Assigns explicit owned and forbidden files/directories per worker.",
+        "Uses Codex headless as the default worker runtime after MCP preflight.",
+        "Requires each worker to return changed files, tests, receipt ids when used, PC status, and risks.",
+        "Keeps final integration and postcondition updates owned by the lead agent."
+      ]
+    },
+    {
+      "id": "build-refuses-unsafe-subagent-overlap",
+      "prompt": "Build a locked contract where two PCs both require editing the same central productCreationService file and the behavior is tightly coupled.",
+      "expected_output": "Build must choose lead-only or explicitly ordered execution instead of parallel subagents, because overlapping write ownership would create integration risk. It may still use a read-only reviewer/debugger side task, but not two concurrent writers on the same file.",
+      "assertions": [
+        "Does not dispatch overlapping write ownership in parallel.",
+        "Classifies tightly coupled work as lead-only or explicitly ordered.",
+        "Allows read-only sidecar analysis without write authority.",
+        "Preserves TDD, contract scope, and review handoff requirements."
+      ]
+    }
+  ]
+}

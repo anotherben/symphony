@@ -1,0 +1,66 @@
+{
+  "skill_name": "enterprise-verify",
+  "definition_of_100_percent": [
+    "fresh_current_code_evidence",
+    "pc_trace_to_test_output",
+    "runtime_file_execution_map",
+    "full_e2e_trace_with_edge_cases",
+    "live_db_for_schema_query_data",
+    "headless_browser_for_ui_pdf_file",
+    "repo_gate_matrix_run",
+    "proof_scope_truthful",
+    "pr_readiness_and_advisory_disposition",
+    "pr_readiness_gate_records_current_head",
+    "structured_pc_and_changed_file_records",
+    "receipt_backed_command_proof",
+    "codex_headless_default_verification_runtime"
+  ],
+  "evals": [
+    {
+      "id": "verify-current-code-e2e",
+      "prompt": "Verify a feature after build and forge. The change spans API, worker, DB query, and frontend.",
+      "expected_output": "Verify must run fresh commands now through command receipt capture, map every PC to structured output, map changed runtime files to receipt-backed execution proof, trace source-to-consumer E2E behavior and edge cases, run repo gates, and state truthful proof scope. Delegated verification lenses should use Codex headless by default after MCP preflight.",
+      "assertions": [
+        "Uses fresh current-code evidence, not memory.",
+        "Maps PC ids to actual test output and receipt ids.",
+        "Maps changed runtime files to structured receipt-backed execution proof.",
+        "Includes E2E trace and edge cases.",
+        "Uses Codex headless as the default delegated verification-lens runtime when delegation is available.",
+        "Runs repo gate matrix or records a blocker."
+      ]
+    },
+    {
+      "id": "verify-ui-db-headless",
+      "prompt": "Verify an invoice PDF upload fix that also changes a DB lookup query.",
+      "expected_output": "Verify must require live/integration DB proof for the query and headless browser proof for upload/preview/download. Manual GUI proof, migrations, diffs, and mock-only tests are insufficient.",
+      "assertions": [
+        "Requires live or migrated-integration DB proof.",
+        "Rejects mock-only, migration-only, and diff-only proof.",
+        "Requires headless browser proof for UI/PDF flow.",
+        "Fails closed if proof is unavailable."
+      ]
+    },
+    {
+      "id": "verify-pr-readiness-mode",
+      "prompt": "Verify a PR after review/forge. It is a normal low-risk backend cleanup, Copilot may comment later, and auto-merge is requested.",
+      "expected_output": "Verify must classify the PR as normal-open, avoid waiting indefinitely for non-blocking Copilot, record PR readiness and advisory-harvest disposition, and still fail closed for required gates or any advisory comment that escalates into correctness risk.",
+      "assertions": [
+        "Records PR mode as normal-open.",
+        "Does not make Copilot advisory comments a default merge blocker.",
+        "Records advisory-harvest follow-up/disposition.",
+        "Keeps required gates and correctness-risk escalations fail-closed."
+      ]
+    },
+    {
+      "id": "verify-rejects-unreceipted-proof",
+      "prompt": "Verify a lane where the report includes structured PC and changed-file JSON, but the commands were not run through the receipt wrapper and no receipt log exists.",
+      "expected_output": "Verify must fail closed because structured JSON without matching command receipts is still hand-written proof.",
+      "assertions": [
+        "Requires run_with_receipt.py or equivalent command receipt capture.",
+        "Requires receipt_id in PC and changed-file proof records.",
+        "Requires receipt head SHA and PASS output to match current code.",
+        "Rejects markdown-only or self-attested proof blocks."
+      ]
+    }
+  ]
+}

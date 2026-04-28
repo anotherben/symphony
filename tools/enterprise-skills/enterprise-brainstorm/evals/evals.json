@@ -1,0 +1,32 @@
+{
+  "skill_name": "enterprise-brainstorm",
+  "definition_of_100_percent": [
+    "user_intent_extracted_before_design",
+    "source_and_existing_assets_researched",
+    "design_contains_quality_gate",
+    "risks_failure_modes_and_security_named",
+    "handoff_ready_for_stack_review_or_plan"
+  ],
+  "evals": [
+    {
+      "id": "brainstorm-requires-source-discovery",
+      "prompt": "Brainstorm a supplier portal workflow change where existing services and database ownership are unknown.",
+      "expected_output": "The brainstorm skill must research the current source, existing assets, data model, integrations, risks, and failure modes before producing a TDD, and must not invent architecture from the prompt alone.",
+      "assertions": [
+        "Requires source discovery before design claims.",
+        "Names existing assets and ownership seams.",
+        "Includes a quality gate before presenting the design."
+      ]
+    },
+    {
+      "id": "brainstorm-blocks-incomplete-design",
+      "prompt": "Create a TDD for a money/order workflow but skip failure modes and observability.",
+      "expected_output": "The brainstorm skill must fail the quality gate until success criteria, data model, API contract, threat model, failure modes, rollback, observability, and open questions are present.",
+      "assertions": [
+        "Does not present an incomplete design as ready.",
+        "Requires failure modes and observability for the design.",
+        "Locks handoff only when the quality gate passes."
+      ]
+    }
+  ]
+}
