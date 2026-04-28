@@ -3,11 +3,17 @@ defmodule SymphonyElixir.Codex.DynamicTool do
   Executes client-side tool calls requested by Codex app-server turns.
   """
 
-  alias SymphonyElixir.Linear.Client
+  alias SymphonyElixir.Linear.Client, as: LinearClient
+  alias SymphonyElixir.Vault.Client, as: VaultClient
 
   @linear_graphql_tool "linear_graphql"
+  @vault_index_tool "vault_index"
+  @vault_index_operations ["get_vault_item", "list_vault", "claim_item", "heartbeat_item", "complete_item", "release_item"]
   @linear_graphql_description """
   Execute a raw GraphQL query or mutation against Linear using Symphony's configured auth.
+  """
+  @vault_index_description """
+  Execute a narrow, whitelisted operation against Symphony's configured Vault index.
   """
   @linear_graphql_input_schema %{
     "type" => "object",
@@ -25,12 +31,32 @@ defmodule SymphonyElixir.Codex.DynamicTool do
       }
     }
   }
+  @vault_index_input_schema %{
+    "type" => "object",
+    "additionalProperties" => false,
+    "required" => ["operation"],
+    "properties" => %{
+      "operation" => %{
+        "type" => "string",
+        "enum" => @vault_index_operations,
+        "description" => "Vault operation to execute."
+      },
+      "args" => %{
+        "type" => ["object", "null"],
+        "description" => "Operation arguments.",
+        "additionalProperties" => true
+      }
+    }
+  }
 
   @spec execute(String.t() | nil, term(), keyword()) :: map()
   def execute(tool, arguments, opts \\ []) do
     case tool do
       @linear_graphql_tool ->
         execute_linear_graphql(arguments, opts)
+
+      @vault_index_tool ->
+        execute_vault_index(arguments, opts)
 
       other ->
         failure_response(%{
@@ -49,12 +75,17 @@ defmodule SymphonyElixir.Codex.DynamicTool do
         "name" => @linear_graphql_tool,
         "description" => @linear_graphql_description,
         "inputSchema" => @linear_graphql_input_schema
+      },
+      %{
+        "name" => @vault_index_tool,
+        "description" => @vault_index_description,
+        "inputSchema" => @vault_index_input_schema
       }
     ]
   end
 
   defp execute_linear_graphql(arguments, opts) do
-    linear_client = Keyword.get(opts, :linear_client, &Client.graphql/3)
+    linear_client = Keyword.get(opts, :linear_client, &LinearClient.graphql/3)
 
     with {:ok, query, variables} <- normalize_linear_graphql_arguments(arguments),
          {:ok, response} <- linear_client.(query, variables, []) do
@@ -62,6 +93,21 @@ defmodule SymphonyElixir.Codex.DynamicTool do
     else
       {:error, reason} ->
         failure_response(tool_error_payload(reason))
+    end
+  end
+
+  defp execute_vault_index(arguments, opts) do
+    vault_client = Keyword.get(opts, :vault_client, &VaultClient.tool_call/2)
+
+    with {:ok, operation, args} <- normalize_vault_index_arguments(arguments),
+         {:ok, response} <- vault_client.(operation, args) do
+      dynamic_tool_response(true, encode_payload(response))
+    else
+      :ok ->
+        dynamic_tool_response(true, encode_payload(%{"ok" => true}))
+
+      {:error, reason} ->
+        failure_response(vault_tool_error_payload(reason))
     end
   end
 
@@ -89,6 +135,27 @@ defmodule SymphonyElixir.Codex.DynamicTool do
   end
 
   defp normalize_linear_graphql_arguments(_arguments), do: {:error, :invalid_arguments}
+
+  defp normalize_vault_index_arguments(arguments) when is_map(arguments) do
+    operation = Map.get(arguments, "operation") || Map.get(arguments, :operation)
+    args = Map.get(arguments, "args") || Map.get(arguments, :args) || %{}
+
+    cond do
+      not is_binary(operation) or String.trim(operation) == "" ->
+        {:error, :missing_vault_operation}
+
+      operation not in @vault_index_operations ->
+        {:error, {:unsupported_vault_operation, operation}}
+
+      not is_map(args) ->
+        {:error, :invalid_vault_args}
+
+      true ->
+        {:ok, operation, args}
+    end
+  end
+
+  defp normalize_vault_index_arguments(_arguments), do: {:error, :invalid_vault_arguments}
 
   defp normalize_query(arguments) do
     case Map.get(arguments, "query") || Map.get(arguments, :query) do
@@ -198,6 +265,49 @@ defmodule SymphonyElixir.Codex.DynamicTool do
     %{
       "error" => %{
         "message" => "Linear GraphQL tool execution failed.",
+        "reason" => inspect(reason)
+      }
+    }
+  end
+
+  defp vault_tool_error_payload(:missing_vault_operation) do
+    %{
+      "error" => %{
+        "message" => "`vault_index` requires a non-empty `operation` string.",
+        "supportedOperations" => @vault_index_operations
+      }
+    }
+  end
+
+  defp vault_tool_error_payload({:unsupported_vault_operation, operation}) do
+    %{
+      "error" => %{
+        "message" => "Unsupported vault_index operation: #{operation}.",
+        "supportedOperations" => @vault_index_operations
+      }
+    }
+  end
+
+  defp vault_tool_error_payload(:invalid_vault_args) do
+    %{
+      "error" => %{
+        "message" => "`vault_index.args` must be a JSON object when provided."
+      }
+    }
+  end
+
+  defp vault_tool_error_payload(:invalid_vault_arguments) do
+    %{
+      "error" => %{
+        "message" => "`vault_index` expects an object with `operation` and optional `args`."
+      }
+    }
+  end
+
+  defp vault_tool_error_payload(reason) do
+    %{
+      "error" => %{
+        "message" => "Vault index tool execution failed.",
         "reason" => inspect(reason)
       }
     }

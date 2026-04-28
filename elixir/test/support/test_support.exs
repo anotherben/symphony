@@ -12,13 +12,13 @@ defmodule SymphonyElixir.TestSupport do
       alias SymphonyElixir.Config
       alias SymphonyElixir.HttpServer
       alias SymphonyElixir.Linear.Client
-      alias SymphonyElixir.Linear.Issue
       alias SymphonyElixir.Orchestrator
       alias SymphonyElixir.PromptBuilder
       alias SymphonyElixir.StatusDashboard
       alias SymphonyElixir.Tracker
       alias SymphonyElixir.Workflow
       alias SymphonyElixir.WorkflowStore
+      alias SymphonyElixir.WorkItem, as: Issue
       alias SymphonyElixir.Workspace
 
       import SymphonyElixir.TestSupport,
@@ -96,6 +96,13 @@ defmodule SymphonyElixir.TestSupport do
           tracker_endpoint: "https://api.linear.app/graphql",
           tracker_api_token: "token",
           tracker_project_slug: "project",
+          tracker_project: nil,
+          tracker_folder: nil,
+          tracker_type: nil,
+          tracker_owner_family: nil,
+          tracker_owner_instance: nil,
+          tracker_vault_socket: nil,
+          tracker_lease_seconds: nil,
           tracker_assignee: nil,
           tracker_active_states: ["Todo", "In Progress"],
           tracker_terminal_states: ["Closed", "Cancelled", "Canceled", "Duplicate", "Done"],
@@ -133,6 +140,13 @@ defmodule SymphonyElixir.TestSupport do
     tracker_endpoint = Keyword.get(config, :tracker_endpoint)
     tracker_api_token = Keyword.get(config, :tracker_api_token)
     tracker_project_slug = Keyword.get(config, :tracker_project_slug)
+    tracker_project = Keyword.get(config, :tracker_project)
+    tracker_folder = Keyword.get(config, :tracker_folder)
+    tracker_type = Keyword.get(config, :tracker_type)
+    tracker_owner_family = Keyword.get(config, :tracker_owner_family)
+    tracker_owner_instance = Keyword.get(config, :tracker_owner_instance)
+    tracker_vault_socket = Keyword.get(config, :tracker_vault_socket)
+    tracker_lease_seconds = Keyword.get(config, :tracker_lease_seconds)
     tracker_assignee = Keyword.get(config, :tracker_assignee)
     tracker_active_states = Keyword.get(config, :tracker_active_states)
     tracker_terminal_states = Keyword.get(config, :tracker_terminal_states)
@@ -171,6 +185,13 @@ defmodule SymphonyElixir.TestSupport do
         "  endpoint: #{yaml_value(tracker_endpoint)}",
         "  api_key: #{yaml_value(tracker_api_token)}",
         "  project_slug: #{yaml_value(tracker_project_slug)}",
+        "  project: #{yaml_value(tracker_project)}",
+        "  folder: #{yaml_value(tracker_folder)}",
+        "  type: #{yaml_value(tracker_type)}",
+        "  owner_family: #{yaml_value(tracker_owner_family)}",
+        "  owner_instance: #{yaml_value(tracker_owner_instance)}",
+        "  vault_socket: #{yaml_value(tracker_vault_socket)}",
+        "  lease_seconds: #{yaml_value(tracker_lease_seconds)}",
         "  assignee: #{yaml_value(tracker_assignee)}",
         "  active_states: #{yaml_value(tracker_active_states)}",
         "  terminal_states: #{yaml_value(tracker_terminal_states)}",

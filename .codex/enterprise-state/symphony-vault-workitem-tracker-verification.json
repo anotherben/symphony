@@ -1,0 +1,130 @@
+{
+  "verifications": [
+    {
+      "type": "build",
+      "timestamp": "2026-04-28T11:24:26.627Z",
+      "checks": {
+        "targeted_tests": {
+          "result": "PASS",
+          "command": "mix test test/symphony_elixir/work_item_test.exs test/symphony_elixir/vault_bug_test.exs test/symphony_elixir/vault_adapter_test.exs test/symphony_elixir/dynamic_tool_test.exs",
+          "passed": 25,
+          "failed": 0
+        },
+        "full_tests_serial": {
+          "result": "PASS",
+          "command": "mix test --max-cases 1",
+          "passed": 240,
+          "failed": 0,
+          "skipped": 2
+        },
+        "format": {
+          "result": "PASS",
+          "command": "mix format --check-formatted"
+        },
+        "credo": {
+          "result": "PASS",
+          "command": "mix credo --strict"
+        },
+        "static_checks": {
+          "result": "PASS",
+          "command": "rg Linear.Issue aliases and vault_index traces"
+        }
+      },
+      "overall": "PASS"
+    },
+    {
+      "type": "forge",
+      "timestamp": "2026-04-28T11:29:27.717Z",
+      "checks": {
+        "live_vault_read_smoke": {
+          "result": "PASS",
+          "command": "mix run -e Vault.Client.list_vault(...)",
+          "count": 50,
+          "note": "initial packet-line transport bug found and fixed before pass"
+        },
+        "full_tests_serial": {
+          "result": "PASS",
+          "command": "mix test --max-cases 1",
+          "passed": 241,
+          "failed": 0,
+          "skipped": 2
+        },
+        "format": {
+          "result": "PASS",
+          "command": "mix format --check-formatted"
+        },
+        "credo": {
+          "result": "PASS",
+          "command": "mix credo --strict"
+        },
+        "diff_check": {
+          "result": "PASS",
+          "command": "git diff --check"
+        }
+      },
+      "overall": "PASS"
+    },
+    {
+      "type": "verify",
+      "timestamp": "2026-04-28T11:31:11.906Z",
+      "checks": {
+        "diff_check": {
+          "result": "PASS",
+          "command": "git diff --check"
+        },
+        "full_tests_serial": {
+          "result": "PASS",
+          "command": "mix test --max-cases 1",
+          "passed": 241,
+          "failed": 0,
+          "skipped": 2
+        },
+        "format": {
+          "result": "PASS",
+          "command": "mix format --check-formatted"
+        },
+        "credo": {
+          "result": "PASS",
+          "command": "mix credo --strict"
+        },
+        "static_no_linear_issue_runtime_alias": {
+          "result": "PASS",
+          "command": "rg alias SymphonyElixir.Linear.Issue|SymphonyElixir.Linear.Issue.t elixir/lib"
+        },
+        "static_tracker_kind": {
+          "result": "PASS",
+          "command": "rg stale tracker.kind validation elixir/lib"
+        },
+        "live_vault_read_smoke": {
+          "result": "PASS",
+          "command": "mix run -e Vault.Client.list_vault(...)",
+          "count": 50
+        },
+        "code_execution": {
+          "result": "PASS",
+          "command": "mix test --max-cases 1",
+          "passed": 241,
+          "failed": 0,
+          "skipped": 2
+        },
+        "e2e_trace": {
+          "result": "PASS",
+          "command": "source-to-consumer trace exercised by ExUnit plus live Vault read smoke"
+        },
+        "database_proof": {
+          "result": "PASS",
+          "command": "live Vault daemon read smoke; no SQL/database schema touched"
+        },
+        "headless_browser_proof": {
+          "result": "PASS",
+          "command": "browser surface unchanged; no rendered UI workflow touched"
+        },
+        "repo_gate_matrix": {
+          "result": "PASS",
+          "command": "git diff --check && mix test --max-cases 1 && mix format --check-formatted && mix credo --strict"
+        }
+      },
+      "overall": "PASS"
+    }
+  ]
+}

@@ -15,9 +15,10 @@ behavior.
 
 ## 1. Problem Statement
 
-Symphony is a long-running automation service that continuously reads work from an issue tracker
-(Linear in this specification version), creates an isolated workspace for each issue, and runs a
-coding agent session for that issue inside the workspace.
+Symphony is a long-running automation service that continuously reads work from a tracker, creates
+an isolated workspace for each work item, and runs a coding agent session for that work item inside
+the workspace. Linear is the default tracker, and Vault-backed bug notes can be used through the
+same normalized work item model.
 
 The service solves four operational problems:
 
@@ -147,9 +148,10 @@ Symphony is easiest to port when kept in these layers:
 
 ### 4.1 Entities
 
-#### 4.1.1 Issue
+#### 4.1.1 WorkItem
 
-Normalized issue record used by orchestration, prompt rendering, and observability output.
+Normalized work item record used by orchestration, prompt rendering, and observability output.
+Linear issues and Vault bugs both normalize into this shape.
 
 Fields:
 
@@ -349,7 +351,7 @@ Fields:
 
 - `kind` (string)
   - REQUIRED for dispatch.
-  - Current supported value: `linear`
+  - Current supported values: `linear`, `memory`, `vault`
 - `endpoint` (string)
   - Default for `tracker.kind == "linear"`: `https://api.linear.app/graphql`
 - `api_key` (string)
@@ -358,6 +360,20 @@ Fields:
   - If `$VAR_NAME` resolves to an empty string, treat the key as missing.
 - `project_slug` (string)
   - REQUIRED for dispatch when `tracker.kind == "linear"`.
+- `project` (string)
+  - Optional Vault project filter when `tracker.kind == "vault"`.
+- `folder` (string)
+  - Optional Vault folder filter, such as `01-Bugs`.
+- `type` (string)
+  - Optional Vault item type filter, such as `bug`.
+- `owner_family` (string)
+  - Vault claim owner family. Recommended default: `symphony`.
+- `owner_instance` (string)
+  - REQUIRED when `tracker.kind == "vault"` so claims and heartbeats can identify the worker.
+- `vault_socket` (string)
+  - Optional path to the vault-index daemon socket. Defaults to `~/.vault-index/daemon.sock`.
+- `lease_seconds` (integer)
+  - Optional Vault claim lease duration. Defaults to `3600`.
 - `active_states` (list of strings)
   - Default: `Todo`, `In Progress`
 - `terminal_states` (list of strings)
@@ -570,7 +586,7 @@ This section is intentionally redundant so a coding agent can implement the conf
 Extension fields are documented in the extension section that defines them. Core conformance does
 not require recognizing or validating extension fields unless that extension is implemented.
 
-- `tracker.kind`: string, REQUIRED, currently `linear`
+- `tracker.kind`: string, REQUIRED, supported values include `linear`, `memory`, and `vault`
 - `tracker.endpoint`: string, default `https://api.linear.app/graphql` when `tracker.kind=linear`
 - `tracker.api_key`: string or `$VAR`, canonical env `LINEAR_API_KEY` when `tracker.kind=linear`
 - `tracker.project_slug`: string, REQUIRED when `tracker.kind=linear`
@@ -1047,7 +1063,7 @@ Unsupported dynamic tool calls:
 Optional client-side tool extension:
 
 - An implementation MAY expose a limited set of client-side tools to the app-server session.
-- Current standardized optional tool: `linear_graphql`.
+- Current standardized optional tools: `linear_graphql`, `vault_index`.
 - If implemented, supported tools SHOULD be advertised to the app-server session during startup
   using the protocol mechanism supported by the targeted Codex app-server version.
 - Unsupported tool names SHOULD still return a failure result using the targeted protocol and
@@ -1083,6 +1099,28 @@ Optional client-side tool extension:
   - top-level GraphQL `errors` present -> `success=false`, but preserve the GraphQL response body
     for debugging
   - invalid input, missing auth, or transport failure -> `success=false` with an error payload
+
+`vault_index` extension contract:
+
+- Purpose: execute a narrow operation against the configured Vault index without requiring the
+  coding agent to inherit MCP tools directly.
+- Availability: only meaningful when a local vault-index daemon is reachable.
+- Preferred input shape:
+
+  ```json
+  {
+    "operation": "get_vault_item",
+    "args": {
+      "path": "01-Bugs/BUG-123.md"
+    }
+  }
+  ```
+
+- Allowed operations: `get_vault_item`, `list_vault`, `claim_item`, `heartbeat_item`,
+  `complete_item`, `release_item`.
+- Unknown operations MUST fail closed before transport execution.
+- Tool result semantics follow the dynamic tool contract: successful transport returns
+  `success=true`; invalid input or transport failure returns `success=false` with an error payload.
 - Return the GraphQL response or error payload as structured tool output that the model can inspect
   in-session.
 
@@ -1130,7 +1168,7 @@ Note:
 
 - Workspaces are intentionally preserved after successful runs.
 
-## 11. Issue Tracker Integration Contract (Linear-Compatible)
+## 11. Tracker Integration Contract
 
 ### 11.1 REQUIRED Operations
 
@@ -1144,6 +1182,15 @@ An implementation MUST support these tracker adapter operations:
 
 3. `fetch_issue_states_by_ids(issue_ids)`
    - Used for active-run reconciliation.
+
+4. `claim_issue(issue, opts)`
+   - Reserve the work item for the current worker where the tracker supports claims.
+
+5. `heartbeat_issue(issue)`
+   - Renew a tracker-owned lease where the tracker supports leases.
+
+6. `complete_issue(issue, state_name)`
+   - Mark or project completion where the tracker supports explicit completion writes.
 
 ### 11.2 Query Semantics (Linear)
 
@@ -1166,6 +1213,20 @@ Important:
 
 A non-Linear implementation MAY change transport details, but the normalized outputs MUST match the
 domain model in Section 4.
+
+### 11.2.1 Query Semantics (Vault)
+
+Vault-specific requirements for `tracker.kind == "vault"`:
+
+- `tracker.kind == "vault"`
+- `tracker.owner_instance` is required.
+- Candidate fetches call the vault-index daemon with configured `project`, `folder`, `type`, and
+  state filters.
+- Vault items normalize through `Vault.Bug` into `WorkItem`.
+- Items owned by another `owner_instance` are not dispatch candidates.
+- Claim, heartbeat, completion, and release operations are mediated by `Vault.Client`.
+- The orchestrator and runner MUST NOT read the Vault SQLite database or parse Obsidian markdown
+  files directly.
 
 ### 11.3 Normalization Rules
 
@@ -1940,7 +2001,7 @@ Unless otherwise noted, Sections 17.1 through 17.7 are `Core Conformance`. Bulle
 - Invalid YAML front matter returns typed error
 - Front matter non-map returns typed error
 - Config defaults apply when OPTIONAL values are missing
-- `tracker.kind` validation enforces currently supported kind (`linear`)
+- `tracker.kind` validation enforces supported kinds (`linear`, `memory`, `vault`)
 - `tracker.api_key` works (including `$VAR` indirection)
 - `$VAR` resolution works for tracker API key and path values
 - `~` path expansion works
@@ -2097,7 +2158,7 @@ Use the same validation profiles as Section 17:
   implementation details.
 - TODO: Add first-class tracker write APIs (comments/state transitions) in the orchestrator instead
   of only via agent tools.
-- TODO: Add pluggable issue tracker adapters beyond Linear.
+- TODO: Add richer tracker profiles beyond the built-in Linear, memory, and Vault adapters.
 
 ### 18.3 Operational Validation Before Production (RECOMMENDED)
 

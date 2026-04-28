@@ -73,6 +73,15 @@ defmodule SymphonyElixir.Linear.Adapter do
     end
   end
 
+  @spec claim_issue(term(), keyword()) :: :ok
+  def claim_issue(_issue, _opts \\ []), do: :ok
+
+  @spec heartbeat_issue(term()) :: :ok
+  def heartbeat_issue(_issue), do: :ok
+
+  @spec complete_issue(term(), String.t()) :: :ok
+  def complete_issue(_issue, _state_name), do: :ok
+
   defp client_module do
     Application.get_env(:symphony_elixir, :linear_client_module, Client)
   end

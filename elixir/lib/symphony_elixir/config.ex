@@ -115,23 +115,42 @@ defmodule SymphonyElixir.Config do
   end
 
   defp validate_semantics(settings) do
-    cond do
-      is_nil(settings.tracker.kind) ->
+    case settings.tracker.kind do
+      nil ->
         {:error, :missing_tracker_kind}
 
-      settings.tracker.kind not in ["linear", "memory"] ->
-        {:error, {:unsupported_tracker_kind, settings.tracker.kind}}
+      "linear" ->
+        validate_linear_tracker(settings.tracker)
 
-      settings.tracker.kind == "linear" and not is_binary(settings.tracker.api_key) ->
-        {:error, :missing_linear_api_token}
-
-      settings.tracker.kind == "linear" and not is_binary(settings.tracker.project_slug) ->
-        {:error, :missing_linear_project_slug}
-
-      true ->
+      "memory" ->
         :ok
+
+      "vault" ->
+        validate_vault_tracker(settings.tracker)
+
+      unsupported ->
+        {:error, {:unsupported_tracker_kind, unsupported}}
     end
   end
+
+  defp validate_linear_tracker(tracker) do
+    cond do
+      not is_binary(tracker.api_key) -> {:error, :missing_linear_api_token}
+      not is_binary(tracker.project_slug) -> {:error, :missing_linear_project_slug}
+      true -> :ok
+    end
+  end
+
+  defp validate_vault_tracker(tracker) do
+    if present_string?(tracker.owner_instance) do
+      :ok
+    else
+      {:error, :missing_vault_owner_instance}
+    end
+  end
+
+  defp present_string?(value) when is_binary(value), do: String.trim(value) != ""
+  defp present_string?(_value), do: false
 
   defp format_config_error(reason) do
     case reason do

@@ -4,22 +4,37 @@ defmodule SymphonyElixir.Codex.DynamicToolTest do
   alias SymphonyElixir.Codex.DynamicTool
 
   test "tool_specs advertises the linear_graphql input contract" do
-    assert [
-             %{
-               "description" => description,
-               "inputSchema" => %{
-                 "properties" => %{
-                   "query" => _,
-                   "variables" => _
-                 },
-                 "required" => ["query"],
-                 "type" => "object"
+    assert %{
+             "description" => description,
+             "inputSchema" => %{
+               "properties" => %{
+                 "query" => _,
+                 "variables" => _
                },
-               "name" => "linear_graphql"
-             }
-           ] = DynamicTool.tool_specs()
+               "required" => ["query"],
+               "type" => "object"
+             },
+             "name" => "linear_graphql"
+           } = Enum.find(DynamicTool.tool_specs(), &(&1["name"] == "linear_graphql"))
 
     assert description =~ "Linear"
+  end
+
+  test "tool_specs advertises the vault_index input contract" do
+    assert %{
+             "description" => description,
+             "inputSchema" => %{
+               "properties" => %{
+                 "operation" => _,
+                 "args" => _
+               },
+               "required" => ["operation"],
+               "type" => "object"
+             },
+             "name" => "vault_index"
+           } = Enum.find(DynamicTool.tool_specs(), &(&1["name"] == "vault_index"))
+
+    assert description =~ "Vault"
   end
 
   test "unsupported tools return a failure payload with the supported tool list" do
@@ -30,7 +45,7 @@ defmodule SymphonyElixir.Codex.DynamicToolTest do
     assert Jason.decode!(response["output"]) == %{
              "error" => %{
                "message" => ~s(Unsupported dynamic tool: "not_a_real_tool".),
-               "supportedTools" => ["linear_graphql"]
+               "supportedTools" => ["linear_graphql", "vault_index"]
              }
            }
 
@@ -63,6 +78,51 @@ defmodule SymphonyElixir.Codex.DynamicToolTest do
     assert response["success"] == true
     assert Jason.decode!(response["output"]) == %{"data" => %{"viewer" => %{"id" => "usr_123"}}}
     assert response["contentItems"] == [%{"type" => "inputText", "text" => response["output"]}]
+  end
+
+  test "vault_index executes allowed operations through the vault client" do
+    test_pid = self()
+
+    response =
+      DynamicTool.execute(
+        "vault_index",
+        %{"operation" => "get_vault_item", "args" => %{"path" => "01-Bugs/BUG-123.md"}},
+        vault_client: fn operation, args ->
+          send(test_pid, {:vault_client_called, operation, args})
+          {:ok, %{"path" => args["path"], "title" => "Bug"}}
+        end
+      )
+
+    assert_received {:vault_client_called, "get_vault_item", %{"path" => "01-Bugs/BUG-123.md"}}
+    assert response["success"] == true
+    assert Jason.decode!(response["output"]) == %{"path" => "01-Bugs/BUG-123.md", "title" => "Bug"}
+  end
+
+  test "vault_index rejects unsupported operations before calling the vault client" do
+    response =
+      DynamicTool.execute(
+        "vault_index",
+        %{"operation" => "delete_everything"},
+        vault_client: fn _operation, _args ->
+          flunk("vault client should not be called for unsupported operations")
+        end
+      )
+
+    assert response["success"] == false
+
+    assert Jason.decode!(response["output"]) == %{
+             "error" => %{
+               "message" => "Unsupported vault_index operation: delete_everything.",
+               "supportedOperations" => [
+                 "get_vault_item",
+                 "list_vault",
+                 "claim_item",
+                 "heartbeat_item",
+                 "complete_item",
+                 "release_item"
+               ]
+             }
+           }
   end
 
   test "linear_graphql accepts a raw GraphQL query string" do
