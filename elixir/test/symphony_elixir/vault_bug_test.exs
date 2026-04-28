@@ -23,7 +23,7 @@ defmodule SymphonyElixir.Vault.BugTest do
     item = Bug.to_work_item(bug)
 
     assert %WorkItem{} = item
-    assert item.id == "01-Bugs/BUG-123.md"
+    assert item.id == "vault-1"
     assert item.identifier == "BUG-123"
     assert item.title == "Invoice PDF fails to attach"
     assert item.description == "Processor cannot resolve product rows."
@@ -49,5 +49,49 @@ defmodule SymphonyElixir.Vault.BugTest do
     assert item.state == "open"
     assert item.labels == []
     assert item.blocked_by == []
+  end
+
+  test "vault bug treats indexed null markers as absent values" do
+    item =
+      %{
+        "path" => "01-Bugs/BUG-NULL.md",
+        "owner_instance" => "null",
+        "owner_family" => "n/a",
+        "branch" => "n/a",
+        "blocked_by" => ["null", "BUG-100"],
+        "tags" => "smoke,null"
+      }
+      |> Bug.from_vault_item()
+      |> Bug.to_work_item()
+
+    assert item.assignee_id == nil
+    assert item.branch_name == nil
+    assert item.blocked_by == ["BUG-100"]
+    assert item.labels == ["smoke"]
+  end
+
+  test "vault bug reads metadata returned by get_vault_item" do
+    item =
+      %{
+        "path" => "01-Bugs/BUG-META.md",
+        "metadata" => %{
+          "id" => "bug_meta",
+          "status" => "symphony-smoke",
+          "title" => "Metadata bug",
+          "owner_instance" => "null",
+          "tags" => ["vault"]
+        },
+        "content" => "# Metadata bug\n\nBody text."
+      }
+      |> Bug.from_vault_item()
+      |> Bug.to_work_item()
+
+    assert item.id == "bug_meta"
+    assert item.identifier == "BUG-META"
+    assert item.title == "Metadata bug"
+    assert item.state == "symphony-smoke"
+    assert item.description =~ "Body text."
+    assert item.assignee_id == nil
+    assert item.labels == ["vault"]
   end
 end

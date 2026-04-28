@@ -41,6 +41,7 @@ defmodule SymphonyElixir.Vault.Bug do
 
   @spec from_vault_item(map()) :: t()
   def from_vault_item(item) when is_map(item) do
+    item = merge_metadata(item)
     path = string_field(item, "path")
     identifier = first_present([string_field(item, "identifier"), identifier_from_path(path), string_field(item, "id")])
 
@@ -49,7 +50,13 @@ defmodule SymphonyElixir.Vault.Bug do
       path: path,
       identifier: identifier,
       title: first_present([string_field(item, "title"), identifier, path, "Vault bug"]),
-      description: first_present([string_field(item, "body_excerpt"), string_field(item, "description"), string_field(item, "body")]) || "",
+      description:
+        first_present([
+          string_field(item, "body_excerpt"),
+          string_field(item, "description"),
+          string_field(item, "body"),
+          string_field(item, "content")
+        ]) || "",
       status: first_present([string_field(item, "status"), "open"]),
       branch: first_present([string_field(item, "branch"), string_field(item, "branch_name")]),
       owner_family: string_field(item, "owner_family"),
@@ -65,7 +72,7 @@ defmodule SymphonyElixir.Vault.Bug do
   @spec to_work_item(t()) :: WorkItem.t()
   def to_work_item(%__MODULE__{} = bug) do
     %WorkItem{
-      id: bug.path || bug.id,
+      id: bug.id || bug.path,
       identifier: bug.identifier,
       title: bug.title,
       description: bug.description || "",
@@ -88,6 +95,13 @@ defmodule SymphonyElixir.Vault.Bug do
     |> parse_priority()
   end
 
+  defp merge_metadata(item) do
+    case Map.get(item, "metadata") || Map.get(item, :metadata) do
+      metadata when is_map(metadata) -> Map.merge(metadata, item)
+      _metadata -> item
+    end
+  end
+
   defp parse_priority(nil), do: nil
 
   defp parse_priority(value) when is_binary(value) do
@@ -102,7 +116,7 @@ defmodule SymphonyElixir.Vault.Bug do
 
   defp string_field(map, key) when is_map(map) and is_binary(key) do
     case Map.get(map, key) || Map.get(map, String.to_atom(key)) do
-      value when is_binary(value) -> value
+      value when is_binary(value) -> non_blank(value)
       value when is_integer(value) -> Integer.to_string(value)
       _ -> nil
     end
@@ -159,13 +173,19 @@ defmodule SymphonyElixir.Vault.Bug do
     |> String.trim()
     |> case do
       "" -> nil
-      trimmed -> trimmed
+      trimmed -> if placeholder?(trimmed), do: nil, else: trimmed
     end
   end
 
   defp non_blank(_value), do: nil
 
-  defp blank?(value) when is_binary(value), do: String.trim(value) == ""
+  defp blank?(value) when is_binary(value), do: is_nil(non_blank(value))
   defp blank?(nil), do: true
   defp blank?(_value), do: false
+
+  defp placeholder?(value) do
+    value
+    |> String.downcase()
+    |> then(&(&1 in ["null", "n/a", "na", "none"]))
+  end
 end

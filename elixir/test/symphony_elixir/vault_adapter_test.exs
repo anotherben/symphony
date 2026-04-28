@@ -33,6 +33,7 @@ defmodule SymphonyElixir.Vault.AdapterTest do
     )
 
     assert {:ok, [%WorkItem{} = item]} = Adapter.fetch_candidate_issues()
+    assert item.id == "bug_123"
     assert item.identifier == "BUG-123"
 
     assert_received {:vault_list, %{project: "helpdesk", folder: "01-Bugs", type: "bug", status: "open"}}
@@ -46,15 +47,15 @@ defmodule SymphonyElixir.Vault.AdapterTest do
       tracker_owner_instance: "runner-1"
     )
 
-    item = %WorkItem{id: "01-Bugs/BUG-123.md", identifier: "BUG-123", branch_name: "fix/bug-123"}
+    item = %WorkItem{id: "bug_123", identifier: "BUG-123", branch_name: "fix/bug-123"}
 
     assert :ok = Adapter.claim_issue(item, workspace_path: "/tmp/symphony/BUG-123")
     assert :ok = Adapter.heartbeat_issue(item)
     assert :ok = Adapter.complete_issue(item, "done")
 
-    assert_received {:vault_claim, %{path: "01-Bugs/BUG-123.md", owner_instance: "runner-1"}}
-    assert_received {:vault_heartbeat, %{path: "01-Bugs/BUG-123.md", owner_instance: "runner-1"}}
-    assert_received {:vault_complete, %{path: "01-Bugs/BUG-123.md", status: "done"}}
+    assert_received {:vault_claim, %{item_id: "bug_123", owner_instance: "runner-1"}}
+    assert_received {:vault_heartbeat, %{item_id: "bug_123", owner_instance: "runner-1"}}
+    assert_received {:vault_complete, %{item_id: "bug_123"}}
   end
 
   test "vault tracker kind is supported" do
@@ -87,10 +88,11 @@ defmodule SymphonyElixir.Vault.AdapterTest do
       {:ok,
        [
          %{
+           "id" => "bug_123",
            "path" => "01-Bugs/BUG-123.md",
            "title" => "Claimable bug",
            "status" => "open",
-           "owner_instance" => nil
+           "owner_instance" => "null"
          },
          %{
            "path" => "01-Bugs/BUG-999.md",

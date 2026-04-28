@@ -42,7 +42,8 @@ defmodule SymphonyElixir.Vault.Adapter do
 
   @spec update_issue_state(String.t(), String.t()) :: :ok | {:error, term()}
   def update_issue_state(issue_id, state_name) do
-    client_module().complete_item(%{path: issue_id, status: state_name})
+    tracker = Config.settings!().tracker
+    client_module().complete_item(%{item_id: issue_id, owner_instance: tracker.owner_instance, note: "Symphony requested state #{state_name}"})
   end
 
   @spec claim_issue(WorkItem.t(), keyword()) :: :ok | {:error, term()}
@@ -53,12 +54,13 @@ defmodule SymphonyElixir.Vault.Adapter do
   @spec heartbeat_issue(WorkItem.t()) :: :ok | {:error, term()}
   def heartbeat_issue(%WorkItem{} = item) do
     tracker = Config.settings!().tracker
-    client_module().heartbeat_item(%{path: item.id, owner_family: tracker.owner_family, owner_instance: tracker.owner_instance})
+    client_module().heartbeat_item(%{item_id: item.id, owner_instance: tracker.owner_instance})
   end
 
   @spec complete_issue(WorkItem.t(), String.t()) :: :ok | {:error, term()}
   def complete_issue(%WorkItem{} = item, status) when is_binary(status) do
-    client_module().complete_item(%{path: item.id, status: status})
+    tracker = Config.settings!().tracker
+    client_module().complete_item(%{item_id: item.id, owner_instance: tracker.owner_instance, note: "Symphony completed with state #{status}"})
   end
 
   defp fetch_issues_for_state(state) do
@@ -77,8 +79,17 @@ defmodule SymphonyElixir.Vault.Adapter do
   end
 
   defp fetch_issue_by_id(issue_id) when is_binary(issue_id) do
-    with {:ok, item} <- client_module().get_vault_item(%{path: issue_id}) do
-      {:ok, item |> Bug.from_vault_item() |> Bug.to_work_item()}
+    case client_module().list_vault(%{item_id: issue_id, limit: 1}) do
+      {:ok, [item | _]} ->
+        {:ok, item |> Bug.from_vault_item() |> Bug.to_work_item()}
+
+      {:ok, []} ->
+        with {:ok, item} <- client_module().get_vault_item(%{path: issue_id}) do
+          {:ok, item |> Bug.from_vault_item() |> Bug.to_work_item()}
+        end
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
@@ -93,7 +104,7 @@ defmodule SymphonyElixir.Vault.Adapter do
     tracker = Config.settings!().tracker
 
     %{
-      path: item.id,
+      item_id: item.id,
       owner_family: tracker.owner_family,
       owner_instance: tracker.owner_instance,
       branch: WorkItem.branch_name(item),
