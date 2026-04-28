@@ -1,0 +1,150 @@
+{
+  "contract": "docs/contracts/2026-04-28-symphony-vault-workitem-tracker-contract.md",
+  "locked_at": "2026-04-28T00:00:00Z",
+  "postconditions": [
+    {
+      "id": "PC-D1",
+      "text": "SymphonyElixir.WorkItem exists and contains the orchestration fields currently needed by the orchestrator, runner, prompt builder, workspace, and tests.",
+      "test_file": "elixir/test/symphony_elixir/work_item_test.exs",
+      "test_name": "work item exposes the source-neutral orchestration shape",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-D2",
+      "text": "Runtime orchestration modules no longer depend on SymphonyElixir.Linear.Issue as their domain model.",
+      "test_file": "static",
+      "test_name": "rg alias SymphonyElixir.Linear.Issue elixir/lib",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-D3",
+      "text": "Existing helper behavior for labels, blockers, and branch naming is preserved on WorkItem.",
+      "test_file": "elixir/test/symphony_elixir/work_item_test.exs",
+      "test_name": "work item preserves issue helper behavior",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-L1",
+      "text": "Linear client normalization returns WorkItem while preserving existing issue fields.",
+      "test_file": "elixir/test/symphony_elixir/core_test.exs",
+      "test_name": "existing linear normalization coverage compiles and passes",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-M1",
+      "text": "The memory tracker emits and filters WorkItem without changing test or demo behavior.",
+      "test_file": "elixir/test/symphony_elixir/extensions_test.exs",
+      "test_name": "memory tracker remains selectable and runnable",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-V1",
+      "text": "Vault.Bug converts indexed Vault bug items into deterministic WorkItem values.",
+      "test_file": "elixir/test/symphony_elixir/vault_bug_test.exs",
+      "test_name": "vault bug maps indexed items to work items",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-V2",
+      "text": "Vault.Adapter fetches active Vault bug candidates and skips items already owned by another worker.",
+      "test_file": "elixir/test/symphony_elixir/vault_adapter_test.exs",
+      "test_name": "fetch candidates filters foreign claims",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-V3",
+      "text": "Vault.Adapter exposes claim, heartbeat, and completion operations through Vault.Client.",
+      "test_file": "elixir/test/symphony_elixir/vault_adapter_test.exs",
+      "test_name": "claim heartbeat and complete call vault operations",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-V4",
+      "text": "tracker.kind vault is accepted by config validation and selects the Vault adapter.",
+      "test_file": "elixir/test/symphony_elixir/workspace_and_config_test.exs",
+      "test_name": "vault tracker kind is supported",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-T1",
+      "text": "DynamicTool continues to advertise linear_graphql.",
+      "test_file": "elixir/test/symphony_elixir/dynamic_tool_test.exs",
+      "test_name": "tool specs advertise linear_graphql",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-T2",
+      "text": "DynamicTool advertises vault_index.",
+      "test_file": "elixir/test/symphony_elixir/dynamic_tool_test.exs",
+      "test_name": "tool specs advertise vault_index",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-T3",
+      "text": "vault_index executes only whitelisted Vault operations and rejects unknown operations fail-closed.",
+      "test_file": "elixir/test/symphony_elixir/dynamic_tool_test.exs",
+      "test_name": "vault_index rejects unsupported operations",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-T4",
+      "text": "Existing linear_graphql dynamic tool behavior remains unchanged.",
+      "test_file": "elixir/test/symphony_elixir/dynamic_tool_test.exs",
+      "test_name": "existing linear_graphql tests pass",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "PC-Doc1",
+      "text": "SPEC.md, elixir/README.md, and elixir/WORKFLOW.md document WorkItem and optional Vault tracker configuration.",
+      "test_file": "docs",
+      "test_name": "documentation diff review",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-1",
+      "text": "Linear remains the default production tracker unless config explicitly sets tracker.kind to vault or memory.",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "INV-2",
+      "text": "Orchestrator dispatch, retry, backoff, and terminal-state cleanup remain source-neutral.",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "INV-3",
+      "text": "Vault operations are mediated by Vault.Client; no direct SQLite reads or ad hoc markdown parsing are introduced.",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "INV-4",
+      "text": "Unit tests for Vault adapter behavior do not depend on a live Vault daemon.",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    },
+    {
+      "id": "INV-5",
+      "text": "Unknown tracker kinds and unknown dynamic tool operations fail closed.",
+      "passes": true,
+      "last_verified": "2026-04-28T11:29:27.717Z"
+    }
+  ]
+}

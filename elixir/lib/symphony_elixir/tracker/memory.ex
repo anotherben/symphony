@@ -5,7 +5,7 @@ defmodule SymphonyElixir.Tracker.Memory do
 
   @behaviour SymphonyElixir.Tracker
 
-  alias SymphonyElixir.Linear.Issue
+  alias SymphonyElixir.WorkItem, as: Issue
 
   @spec fetch_candidate_issues() :: {:ok, [Issue.t()]} | {:error, term()}
   def fetch_candidate_issues do
@@ -46,6 +46,15 @@ defmodule SymphonyElixir.Tracker.Memory do
     send_event({:memory_tracker_state_update, issue_id, state_name})
     :ok
   end
+
+  @spec claim_issue(Issue.t(), keyword()) :: :ok
+  def claim_issue(_issue, _opts \\ []), do: :ok
+
+  @spec heartbeat_issue(Issue.t()) :: :ok
+  def heartbeat_issue(_issue), do: :ok
+
+  @spec complete_issue(Issue.t(), String.t()) :: :ok
+  def complete_issue(_issue, _state_name), do: :ok
 
   defp configured_issues do
     Application.get_env(:symphony_elixir, :memory_tracker_issues, [])

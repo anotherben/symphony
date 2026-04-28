@@ -1,0 +1,37 @@
+{
+  "skill_name": "enterprise-plan",
+  "definition_of_100_percent": [
+    "current_code_read_before_tasks",
+    "senior_architecture_file_boundaries",
+    "schema_and_query_live_proof_planned",
+    "e2e_edge_case_trace",
+    "headless_ui_pdf_file_plan",
+    "repo_gate_matrix_known_before_build",
+    "scope_lock_and_stop_rules"
+  ],
+  "evals": [
+    {
+      "id": "schema-sensitive-plan",
+      "prompt": "Plan a fix for an invoice lookup bug where migrations say the column exists but production throws a typed SQL error.",
+      "expected_output": "The plan must require reading the current route/service/query path, checking real DB shape before build, naming file and module boundaries, mapping every PC to live/integration DB proof, and stopping if repo gates or merge blockers are unknown.",
+      "assertions": [
+        "Requires current implementation and consumer reads.",
+        "Rejects migration-only, diff-only, and mock-only schema confidence.",
+        "Includes file/module architecture, SRP, directory rationale, public seam, and consumers.",
+        "Includes exact live DB/integration commands and expected outcomes.",
+        "Includes repo gate matrix and hard stop for unknown merge blockers."
+      ]
+    },
+    {
+      "id": "ui-pdf-headless-plan",
+      "prompt": "Plan a UI change for invoice PDF upload, preview, replace, and download.",
+      "expected_output": "The plan must include UI-to-API-to-storage E2E trace, edge cases for upload/preview/replace/download, exact headless browser commands, runtime file proof targets, and no manual browser proof as completion evidence.",
+      "assertions": [
+        "Names headless browser proof for PDF upload and preview/download.",
+        "Maps source-to-consumer E2E path and edge cases.",
+        "Maps changed runtime files to execution proof.",
+        "Defines scope lock and follow-up refactor boundaries."
+      ]
+    }
+  ]
+}

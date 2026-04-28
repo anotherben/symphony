@@ -49,6 +49,13 @@ defmodule SymphonyElixir.Config.Schema do
       field(:endpoint, :string, default: "https://api.linear.app/graphql")
       field(:api_key, :string)
       field(:project_slug, :string)
+      field(:project, :string)
+      field(:folder, :string)
+      field(:type, :string)
+      field(:owner_family, :string)
+      field(:owner_instance, :string)
+      field(:vault_socket, :string)
+      field(:lease_seconds, :integer, default: 3_600)
       field(:assignee, :string)
       field(:active_states, {:array, :string}, default: ["Todo", "In Progress"])
       field(:terminal_states, {:array, :string}, default: ["Closed", "Cancelled", "Canceled", "Duplicate", "Done"])
@@ -59,9 +66,25 @@ defmodule SymphonyElixir.Config.Schema do
       schema
       |> cast(
         attrs,
-        [:kind, :endpoint, :api_key, :project_slug, :assignee, :active_states, :terminal_states],
+        [
+          :kind,
+          :endpoint,
+          :api_key,
+          :project_slug,
+          :project,
+          :folder,
+          :type,
+          :owner_family,
+          :owner_instance,
+          :vault_socket,
+          :lease_seconds,
+          :assignee,
+          :active_states,
+          :terminal_states
+        ],
         empty_values: []
       )
+      |> validate_number(:lease_seconds, greater_than: 0)
     end
   end
 

@@ -1,0 +1,32 @@
+{
+  "skill_name": "enterprise-debug",
+  "definition_of_100_percent": [
+    "bug_reproduced_before_fix",
+    "root_cause_proven_not_guessed",
+    "blast_radius_scanned",
+    "live_db_used_for_schema_query_bugs",
+    "fix_reenters_contract_build_verify_when_needed"
+  ],
+  "evals": [
+    {
+      "id": "debug-requires-root-cause-and-reproduction",
+      "prompt": "Debug a failing order total where the stack trace points at a formatter but the data may be wrong upstream.",
+      "expected_output": "The debug skill must reproduce the bug, trace the execution path upstream, prove the root cause, scan same-pattern siblings, and avoid patching only the crash site.",
+      "assertions": [
+        "Requires reproduction before accepting a fix.",
+        "Names the root cause chain, not just the symptom.",
+        "Scans blast radius siblings before finalizing."
+      ]
+    },
+    {
+      "id": "debug-live-db-for-query-bug",
+      "prompt": "Debug an invoice lookup that passes mocks but fails against production-like Postgres types.",
+      "expected_output": "The debug skill must use live or migrated-integration DB reproduction for schema/query behavior, reject mock-only proof, and route the fix through regression proof and downstream verification.",
+      "assertions": [
+        "Requires live DB or integration DB proof for schema/query bugs.",
+        "Rejects mock-only confidence.",
+        "Routes the fix back into contract/build/verify when the change is non-trivial."
+      ]
+    }
+  ]
+}

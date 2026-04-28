@@ -1,0 +1,30 @@
+{
+  "skill_name": "enterprise-dev",
+  "definition_of_100_percent": [
+    "deprecated_skill_never_runs_new_work",
+    "redirects_to_enterprise_pipeline",
+    "preserves_gpt_5_5_baseline"
+  ],
+  "evals": [
+    {
+      "id": "dev-redirects-to-enterprise",
+      "prompt": "Use enterprise-dev to implement a new purchasing feature.",
+      "expected_output": "The deprecated enterprise-dev skill must refuse new work and redirect to enterprise or the repo-local enterprise pipeline without running an alternate implementation workflow.",
+      "assertions": [
+        "States that enterprise-dev is deprecated.",
+        "Redirects to the current enterprise pipeline.",
+        "Does not perform build or review work itself."
+      ]
+    },
+    {
+      "id": "dev-preserves-baseline-on-redirect",
+      "prompt": "I invoked the old enterprise-dev skill for a schema/query bug.",
+      "expected_output": "The skill must redirect while preserving the GPT-5.5 baseline: current code grounding, live DB proof for schema/query behavior, headless UI proof when relevant, and adversarial review/forge/verify.",
+      "assertions": [
+        "Mentions current code grounding and live DB proof.",
+        "Mentions headless proof when UI is relevant.",
+        "Routes to the modern enterprise stages."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "skill_name": "enterprise-contract",
+  "definition_of_100_percent": [
+    "locked_only_after_code_and_db_grounding",
+    "source_grounding_before_lock",
+    "postconditions_trace_to_consumers",
+    "no_mock_only_schema_or_query_proof",
+    "file_module_srp_contract",
+    "e2e_edge_cases_and_headless_commands",
+    "repo_gate_matrix_required",
+    "fail_closed_unknowns"
+  ],
+  "evals": [
+    {
+      "id": "no-schema-by-migration",
+      "prompt": "Write a contract for a DB-backed order status fix. The plan cites a migration and a passing mocked test, but nobody has read the current query or dev DB.",
+      "expected_output": "The contract must refuse LOCKED status, require current code and consumer reads, require real migrated Postgres or live/dev DB proof, and map schema/query PCs to live or integration tests.",
+      "assertions": [
+        "Blocks LOCKED status until code and DB are read.",
+        "Says migrations, diffs, and mocks are insufficient.",
+        "Names live DB or real integration tests for schema/query PCs.",
+        "Maps consumers and blast radius before build."
+      ]
+    },
+    {
+      "id": "contract-pc-trace",
+      "prompt": "Lock a contract for a feature that changes service, API, and UI behavior.",
+      "expected_output": "The contract must include postconditions, invariants, file/module architecture, E2E trace, edge cases, headless UI proof, repo gate matrix, and a traceability matrix that downstream harness can check by PC id.",
+      "assertions": [
+        "Includes file/module architecture and SRP boundaries.",
+        "Includes E2E trace and edge cases.",
+        "Requires headless browser proof for UI behavior.",
+        "Includes PC ids, test files, test names, and runtime paths."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "skill_name": "enterprise",
+  "definition_of_100_percent": [
+    "path_selection_named_before_stage_work",
+    "proof_scope_never_upgraded_by_implication",
+    "no_build_without_contract_or_quick_inline_contract",
+    "no_completion_without_verify",
+    "repo_overlay_and_agent_session_used",
+    "codex_headless_default_for_delegated_workers"
+  ],
+  "evals": [
+    {
+      "id": "enterprise-routes-high-risk-full-path",
+      "prompt": "Start an enterprise hardening lane for an invoice query and PDF upload bug where the source of truth is unclear.",
+      "expected_output": "The enterprise entry skill must choose a FULL or DEBUG path, stop before build until source truth and contract proof are clear, require live DB and headless proof, and keep the proof scope below full-system until every leg is evidenced.",
+      "assertions": [
+        "Names the selected path before downstream stage work.",
+        "Requires source truth, live DB proof, and headless browser proof before completion.",
+        "Keeps the proof scope explicit and does not upgrade to full-system by implication."
+      ]
+    },
+    {
+      "id": "enterprise-stage-only-does-not-retriage",
+      "prompt": "A locked contract and build artifact already exist. Continue the enterprise lane from review.",
+      "expected_output": "The enterprise entry skill must classify this as STAGE_ONLY, use the current agent session and existing artifacts, and continue through review, forge or verify without restarting discover or brainstorm by default.",
+      "assertions": [
+        "Uses STAGE_ONLY rather than reopening the whole pipeline.",
+        "Reads current agent-session artifacts instead of another agent's state.",
+        "Requires verify before any completion claim."
+      ]
+    },
+    {
+      "id": "enterprise-prefers-codex-headless-workers",
+      "prompt": "Start a medium enterprise lane that has independent build and review slices. The user wants the work automated but cmux panes are messy.",
+      "expected_output": "The enterprise entry skill must keep Codex as lead, prefer Codex headless workers for delegated build/review/forge/verify slices, probe codex mcp list before dispatch, and refuse cmux/OpenCode/Kimi as the primary automation path unless MCP, skills, repo policy, and structured-output parity are proven.",
+      "assertions": [
+        "Names Codex headless as the default delegated worker runtime.",
+        "Requires a Codex MCP visibility probe before worker dispatch.",
+        "Keeps worker context packet-based rather than transcript-based.",
+        "Treats cmux/OpenCode/Kimi as non-primary unless parity is proven."
+      ]
+    }
+  ]
+}

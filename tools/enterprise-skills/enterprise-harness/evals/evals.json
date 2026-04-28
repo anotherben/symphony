@@ -1,0 +1,77 @@
+{
+  "skill_name": "enterprise-harness",
+  "definition_of_100_percent": [
+    "precheck_and_required_artifacts",
+    "pc_trace_not_test_count",
+    "runtime_file_execution_proof",
+    "changed_file_proof_map",
+    "live_db_schema_query_proof",
+    "headless_ui_pdf_file_proof",
+    "repo_gate_matrix_local_pass",
+    "review_forge_current_diff",
+    "pr_timing_policy_enforced",
+    "pr_readiness_gate_enforced",
+    "receipt_backed_proof",
+    "codex_headless_worker_artifacts_checked",
+    "validate_worker_artifacts_gate"
+  ],
+  "evals": [
+    {
+      "id": "harness-rejects-test-count",
+      "prompt": "Harness a PR where verification says 120 tests passed but does not map PC-1 through PC-8 to test files, test names, commands, or runtime paths.",
+      "expected_output": "Harness must FAIL because test counts are not PC trace proof. It should require receipt-backed PC trace checking before ship-ready.",
+      "assertions": [
+        "Fails test-count-only evidence.",
+        "Requires every PC id to map to current evidence.",
+        "Requires test file, test name, command output, and runtime path or documented non-runtime reason.",
+        "Mentions check_pc_trace.py and a command receipt log or equivalent mechanical PC trace."
+      ]
+    },
+    {
+      "id": "harness-live-headless-gates",
+      "prompt": "Harness a change with schema query behavior and PDF upload UI behavior.",
+      "expected_output": "Harness must FAIL unless live/integration DB proof, changed file proof mapping, headless browser proof, and matching command receipts are present, repo gates were run locally, and review/forge cover the current final diff.",
+      "assertions": [
+        "Requires live DB proof for schema/query/data-sensitive behavior.",
+        "Requires headless browser proof for PDF upload/preview/download.",
+        "Requires changed file proof map, receipt-backed command output, and repo gate matrix local evidence.",
+        "Rejects stale review/forge evidence."
+      ]
+    },
+    {
+      "id": "harness-fails-high-risk-open-without-disposition",
+      "prompt": "Harness a high-risk order/invoice PR that is open, has no draft/open exception recorded, and has non-blocking Copilot comments that were skipped.",
+      "expected_output": "Harness must FAIL until the PR readiness gate records the high-risk draft/open exception and every useful Copilot/advisory comment is fixed, tracked, converted to trap/gate/eval, or explicitly blocked with reason.",
+      "assertions": [
+        "Fails high-risk PR treated as normal without rationale.",
+        "Requires Copilot/advisory comments to be routed, not skipped.",
+        "Requires high-risk non-draft gate evidence to cite command receipts.",
+        "Does not require Copilot to block normal low-risk PRs.",
+        "Preserves PC trace, live DB, headless, and repo gate requirements."
+      ]
+    },
+    {
+      "id": "harness-rejects-handwritten-proof",
+      "prompt": "Harness a verification report that includes enterprise_pc_trace and enterprise_changed_file_proof JSON, but the records have no receipt_id and no command receipt log.",
+      "expected_output": "Harness must FAIL because structured markdown proof without a matching run_with_receipt command receipt is not mechanical evidence.",
+      "assertions": [
+        "Rejects proof records without receipt_id.",
+        "Requires a command receipt log produced by run_with_receipt.py or equivalent harness receipt capture.",
+        "Requires receipt head SHA, command status, command output hash, and changed runtime paths to match the proof record.",
+        "Explains that receipt-backed proof replaces hand-written markdown claims."
+      ]
+    },
+    {
+      "id": "harness-checks-codex-headless-worker-artifacts",
+      "prompt": "Harness a medium lane where build and forge claim delegated workers passed, but the verification report only names worker modes and does not link any worker output files.",
+      "expected_output": "Harness must FAIL until Codex headless worker result files exist under the dispatch directory and are referenced by structured proof or attack-lens records. Outputs from unproven cmux/OpenCode/Kimi paths are supporting context only, not ship-gate proof.",
+      "assertions": [
+        "Requires delegated worker result files to exist.",
+        "Requires structured proof or attack-lens records to reference the worker artifacts.",
+        "Mentions validate_worker_artifacts.py or equivalent mechanical worker artifact validation.",
+        "Names Codex headless worker artifacts as the default proof shape.",
+        "Rejects unproven cmux/OpenCode/Kimi output as ship-gate proof."
+      ]
+    }
+  ]
+}

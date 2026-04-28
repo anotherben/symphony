@@ -36,7 +36,8 @@ codex:
     type: workspaceWrite
 ---
 
-You are working on a Linear ticket `{{ issue.identifier }}`
+You are working on a tracked work item `{{ issue.identifier }}`. This checked-in workflow is
+Linear-backed by default, but Symphony also supports Vault-backed bugs through `tracker.kind: vault`.
 
 {% if attempt %}
 Continuation context:
@@ -69,9 +70,26 @@ Instructions:
 
 Work only in the provided repository copy. Do not touch any other path.
 
-## Prerequisite: Linear MCP or `linear_graphql` tool is available
+## Prerequisite: tracker tool is available
 
-The agent should be able to talk to Linear, either via a configured Linear MCP server or injected `linear_graphql` tool. If none are present, stop and ask the user to configure Linear.
+The agent should be able to talk to the configured tracker. For Linear-backed runs, use a configured
+Linear MCP server or Symphony's injected `linear_graphql` tool. For Vault-backed runs, use
+Symphony's injected `vault_index` tool and keep claim/completion state in Vault. If no tracker tool
+is present, stop and ask the user to configure the selected tracker.
+
+Vault tracker front matter shape:
+
+```yaml
+tracker:
+  kind: vault
+  project: helpdesk
+  folder: 01-Bugs
+  type: bug
+  owner_family: symphony
+  owner_instance: local-runner-1
+  active_states: ["open", "in-progress"]
+  terminal_states: ["done", "closed", "completed", "archived"]
+```
 
 ## Default posture
 

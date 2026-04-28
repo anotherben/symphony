@@ -1,0 +1,118 @@
+{
+  "profile_version": 1,
+  "generated_at": "2026-04-28T10:55:21Z",
+  "profiled_commit": "58cf97da06d556c019ccea20c67f4f77da124bf3",
+  "repo_slug": "symphony",
+  "repo_display_name": "Symphony",
+  "workspace": {
+    "monorepo": false,
+    "workspace_manager": "mix",
+    "packages": [
+      {
+        "name": "symphony_elixir",
+        "path": "elixir",
+        "language": "elixir",
+        "runtime": "Elixir 1.19 / OTP 28 via mise"
+      }
+    ]
+  },
+  "paths": {
+    "source_roots": [
+      "elixir/lib"
+    ],
+    "test_roots": [
+      "elixir/test"
+    ],
+    "migration_roots": [],
+    "docs_roots": [
+      ".",
+      "elixir/docs"
+    ],
+    "repo_skill_root": ".codex/repo-skills",
+    "agent_session_root": ".codex/enterprise-state/agent-sessions"
+  },
+  "commands": {
+    "test_all": "cd elixir && make test",
+    "test_single": "cd elixir && mix test <path>",
+    "build": "cd elixir && make build",
+    "lint": "cd elixir && make lint",
+    "format_check": "cd elixir && make fmt-check",
+    "ci": "cd elixir && make all",
+    "repo_gate_matrix": [
+      {
+        "name": "unit and integration tests",
+        "command": "cd elixir && make test",
+        "when": "logic or adapter behavior changes"
+      },
+      {
+        "name": "format check",
+        "command": "cd elixir && make fmt-check",
+        "when": "before review and verify"
+      },
+      {
+        "name": "lint/spec gate",
+        "command": "cd elixir && make lint",
+        "when": "before review and verify"
+      },
+      {
+        "name": "full local CI",
+        "command": "cd elixir && make all",
+        "when": "before completion when Elixir/mise is available"
+      },
+      {
+        "name": "live Linear/Codex E2E",
+        "command": "cd elixir && make e2e",
+        "when": "only with LINEAR_API_KEY and live external test intent"
+      }
+    ]
+  },
+  "conventions": {
+    "languages": [
+      "elixir"
+    ],
+    "module_style": "Elixir modules under SymphonyElixir and SymphonyElixirWeb with adjacent @spec for public def functions",
+    "file_extensions": [
+      ".ex",
+      ".exs",
+      ".md",
+      ".yml"
+    ],
+    "test_framework": "ExUnit",
+    "public_function_spec_rule": "Public functions in elixir/lib require adjacent @spec unless they are @impl callback implementations."
+  },
+  "auth": {
+    "middleware_name": "none",
+    "middleware_path": "none"
+  },
+  "multi_tenancy": {
+    "enabled": false,
+    "field": "",
+    "exceptions": []
+  },
+  "domains": {
+    "high_risk": [
+      "agent orchestration",
+      "workspace filesystem isolation",
+      "issue tracker writes",
+      "Codex app-server dynamic tools",
+      "remote SSH worker execution"
+    ],
+    "source_of_truth_docs": [
+      "SPEC.md",
+      "elixir/README.md",
+      "elixir/AGENTS.md",
+      "elixir/WORKFLOW.md",
+      "elixir/docs/logging.md",
+      "elixir/docs/token_accounting.md"
+    ]
+  },
+  "overlay_family": {
+    "prefix": "symphony-enterprise",
+    "generated_at": "2026-04-28T10:55:21Z"
+  },
+  "notes": [
+    "The repository is an OpenAI engineering preview and the Elixir implementation is prototype software for trusted environments.",
+    "Current laptop is missing elixir, mix, and mise on PATH; local execution proof requires installing the runtime first.",
+    "The existing tracker model is named Linear.Issue but acts as the orchestration issue model. Refactors should preserve scheduler semantics while generalizing this seam."
+  ]
+}

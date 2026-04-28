@@ -1,0 +1,53 @@
+{
+  "slug": "symphony-vault-workitem-tracker",
+  "locked_at": "2026-04-28T00:00:00Z",
+  "classification": "existing_project_incumbent_stack",
+  "decisions": [
+    {
+      "domain": "runtime",
+      "decision": "Elixir/OTP",
+      "status": "locked",
+      "reason": "Symphony Elixir already runs orchestration, supervision, tasks, and tracker adapters on OTP.",
+      "alternatives_rejected": ["Node.js sidecar", "Python sidecar"]
+    },
+    {
+      "domain": "tracker_contract",
+      "decision": "Generic WorkItem struct inside SymphonyElixir",
+      "status": "locked",
+      "reason": "The current Linear issue struct is being used as the orchestration model; a source-neutral WorkItem removes that coupling without changing the process model.",
+      "alternatives_rejected": ["Make Vault mimic Linear.Issue", "Fork the orchestrator per tracker source"]
+    },
+    {
+      "domain": "vault_transport",
+      "decision": "Local vault-index JSON-RPC daemon through a small Vault.Client module",
+      "status": "locked",
+      "reason": "The existing Vault service already exposes list, claim, heartbeat, and completion operations; wrapping it keeps Symphony independent from MCP inheritance assumptions.",
+      "alternatives_rejected": ["Worker-only MCP access", "Direct SQLite reads", "Ad hoc markdown parsing"]
+    },
+    {
+      "domain": "testing",
+      "decision": "ExUnit with injectable fake Vault client modules",
+      "status": "locked",
+      "reason": "The repository already uses ExUnit; fake clients prove adapter behavior without requiring a live Vault daemon in unit tests.",
+      "alternatives_rejected": ["Live daemon only tests", "Shell-script tests"]
+    },
+    {
+      "domain": "dynamic_tools",
+      "decision": "Extend existing Codex dynamic tool seam with a narrow vault_index tool",
+      "status": "locked",
+      "reason": "Codex app-server dynamic tools already exist for Linear; adding a restricted Vault operation set fits the current integration point.",
+      "alternatives_rejected": ["Expose arbitrary vault-index RPC", "Require global MCP tool inheritance"]
+    }
+  ],
+  "required_domains": ["runtime", "tracker_contract", "vault_transport", "testing", "dynamic_tools"],
+  "deferred_domains": [
+    {
+      "domain": "distributed_heartbeat",
+      "reason": "Periodic lease renewal is useful but not required for the first source-neutral tracker slice."
+    },
+    {
+      "domain": "remote_worker_vault_access",
+      "reason": "SSH worker socket forwarding and secret distribution are operational follow-ups."
+    }
+  ]
+}
